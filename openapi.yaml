@@ -115,7 +115,7 @@ paths:
 
   /api/users/{id}/strikes:
     get:
-      tags: [Users, Strikes]
+      tags: [Strikes]
       summary: Get user's safety strikes
       operationId: getUserStrikes
       security: [bearerAuth: [] ]
@@ -130,7 +130,7 @@ paths:
           description: List of strikes
 
     post:
-      tags: [Users, Strikes]
+      tags: [Strikes]
       summary: Create strike for user
       operationId: createUserStrike
       security: [bearerAuth: [] ]
@@ -225,7 +225,7 @@ paths:
 
   /api/users/{id}/strikes/{strikeId}:
     get:
-      tags: [Users, Strikes]
+      tags: [Strikes]
       summary: Get specific strike
       operationId: getStrikeById
       security: [bearerAuth: [] ]
@@ -245,7 +245,7 @@ paths:
           description: Strike data
 
     put:
-      tags: [Users, Strikes]
+      tags: [Strikes]
       summary: Update a strike
       operationId: updateStrike
       security: [bearerAuth: [] ]
@@ -265,7 +265,7 @@ paths:
           description: Strike updated
 
     delete:
-      tags: [Users, Strikes]
+      tags: [Strikes]
       summary: Delete a strike
       operationId: deleteStrike
       security: [bearerAuth: [] ]
@@ -349,52 +349,6 @@ paths:
       responses:
         '200':
           description: List of strikes
-
-  /api/strikes/{id}:
-    get:
-      tags: [Strikes]
-      summary: Get strike by ID
-      operationId: getStrikeByIdStandalone
-      security: [bearerAuth: []]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Strike data
-
-    put:
-      tags: [Strikes]
-      summary: Update strike
-      operationId: updateStrikeStandalone
-      security: [bearerAuth: []]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Strike updated
-
-    delete:
-      tags: [Strikes]
-      summary: Delete strike
-      operationId: deleteStrikeStandalone
-      security: [bearerAuth: []]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Strike deleted
 
   /api/reports:
     get:
