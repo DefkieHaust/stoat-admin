@@ -1,0 +1,791 @@
+openapi: 3.0.3
+info:
+  title: Stoat Admin Panel API
+  version: 1.0.0
+  description: |
+    Admin API for managing users, servers, safety strikes, safety reports, and HR personnel.
+    
+    ## Authentication
+    Most endpoints require JWT authentication. Login to receive a token, then include it in the Authorization header:
+    ```
+    Authorization: Bearer <your-token>
+    ```
+    
+    ## Permissions
+    - `moderation.agent` - Access to strikes, reports, cases
+    - `hr.people.create` - Create HR people
+    - `hr.people.approve` - Approve HR people
+    - `*` - Wildcard (full access)
+servers:
+  - url: http://localhost:3001
+    description: Development server
+
+tags:
+  - name: Auth
+    description: Authentication endpoints
+  - name: Users
+    description: User management
+  - name: Servers
+    description: Server management
+  - name: Strikes
+    description: Safety strikes
+  - name: Reports
+    description: Safety reports
+  - name: Cases
+    description: Safety cases
+  - name: HR
+    description: HR personnel management
+  - name: Search
+    description: Global search
+  - name: Changelog
+    description: Audit logging
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login with username and password
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  example: admin@stoat.admin
+                password:
+                  type: string
+                  example: your-password
+      responses:
+        '200':
+          description: Login successful
+        '401':
+          description: Invalid credentials
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout
+      operationId: logout
+      responses:
+        '200':
+          description: Logout successful
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current authenticated user
+      operationId: getCurrentUser
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: Current user info
+
+  /api/users:
+    get:
+      tags: [Users]
+      summary: List users
+      operationId: listUsers
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of users
+
+  /api/users/{id}:
+    get:
+      tags: [Users]
+      summary: Get user by ID
+      operationId: getUserById
+      security: [bearerAuth: []]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User data
+        '404':
+          description: User not found
+
+  /api/users/{id}/strikes:
+    get:
+      tags: [Users, Strikes]
+      summary: Get user's safety strikes
+      operationId: getUserStrikes
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of strikes
+
+    post:
+      tags: [Users, Strikes]
+      summary: Create strike for user
+      operationId: createUserStrike
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                type:
+                  type: string
+                  enum: [strike, suspension, ban]
+                case_id:
+                  type: string
+      responses:
+        '200':
+          description: Strike created
+
+  /api/users/{id}/suspend:
+    put:
+      tags: [Users]
+      summary: Suspend a user
+      operationId: suspendUser
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuspendBody'
+      responses:
+        '200':
+          description: User suspended
+        '404':
+          description: User not found
+
+  /api/users/{id}/unsuspend:
+    put:
+      tags: [Users]
+      summary: Unsuspend a user
+      operationId: unsuspendUser
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User unsuspended
+        '404':
+          description: User not found
+
+  /api/users/{id}/verify:
+    put:
+      tags: [Users]
+      summary: Verify user's email
+      operationId: verifyUser
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyBody'
+      responses:
+        '200':
+          description: User verified
+
+  /api/users/{id}/strikes/{strikeId}:
+    get:
+      tags: [Users, Strikes]
+      summary: Get specific strike
+      operationId: getStrikeById
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: strikeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Strike data
+
+    put:
+      tags: [Users, Strikes]
+      summary: Update a strike
+      operationId: updateStrike
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: strikeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Strike updated
+
+    delete:
+      tags: [Users, Strikes]
+      summary: Delete a strike
+      operationId: deleteStrike
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: strikeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Strike deleted
+
+  /api/servers:
+    get:
+      tags: [Servers]
+      summary: List all servers
+      operationId: listServers
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: skip
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of servers
+
+  /api/servers/{id}:
+    get:
+      tags: [Servers]
+      summary: Get server by ID
+      operationId: getServerById
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Server data
+        '404':
+          description: Server not found
+
+    delete:
+      tags: [Servers]
+      summary: Delete server
+      operationId: deleteServer
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Server deleted
+        '404':
+          description: Server not found
+
+  /api/strikes:
+    get:
+      tags: [Strikes]
+      summary: List all safety strikes
+      operationId: listStrikes
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of strikes
+
+  /api/strikes/{id}:
+    get:
+      tags: [Strikes]
+      summary: Get strike by ID
+      operationId: getStrikeByIdStandalone
+      security: [bearerAuth: []]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Strike data
+
+    put:
+      tags: [Strikes]
+      summary: Update strike
+      operationId: updateStrikeStandalone
+      security: [bearerAuth: []]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Strike updated
+
+    delete:
+      tags: [Strikes]
+      summary: Delete strike
+      operationId: deleteStrikeStandalone
+      security: [bearerAuth: []]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Strike deleted
+
+  /api/reports:
+    get:
+      tags: [Reports]
+      summary: List all safety reports
+      operationId: listReports
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of reports
+
+    post:
+      tags: [Reports]
+      summary: Create safety report
+      operationId: createReport
+      security: [bearerAuth: [] ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [author_id, content]
+              properties:
+                author_id:
+                  type: string
+                content:
+                  type: object
+                additional_context:
+                  type: string
+      responses:
+        '200':
+          description: Report created
+
+  /api/reports/{id}:
+    get:
+      tags: [Reports]
+      summary: Get report by ID
+      operationId: getReportById
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Report data
+
+    put:
+      tags: [Reports]
+      summary: Update report
+      operationId: updateReport
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Report updated
+
+    delete:
+      tags: [Reports]
+      summary: Delete report
+      operationId: deleteReport
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Report deleted
+
+  /api/cases:
+    get:
+      tags: [Cases]
+      summary: List all safety cases
+      operationId: listCases
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of cases
+
+    post:
+      tags: [Cases]
+      summary: Create safety case
+      operationId: createCase
+      security: [bearerAuth: [] ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, author]
+              properties:
+                title:
+                  type: string
+                author:
+                  type: string
+                category:
+                  type: array
+                  items:
+                    type: string
+                notes:
+                  type: string
+      responses:
+        '200':
+          description: Case created
+
+  /api/cases/{id}:
+    get:
+      tags: [Cases]
+      summary: Get case by ID
+      operationId: getCaseById
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Case data
+
+    put:
+      tags: [Cases]
+      summary: Update case
+      operationId: updateCase
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Case updated
+
+    delete:
+      tags: [Cases]
+      summary: Delete case
+      operationId: deleteCase
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Case deleted
+
+  /api/hr/people:
+    get:
+      tags: [HR]
+      summary: List all HR people
+      operationId: listPeople
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of people
+
+    post:
+      tags: [HR]
+      summary: Create HR person
+      operationId: createPerson
+      security: [bearerAuth: [] ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                positions:
+                  type: array
+                  items:
+                    type: string
+                roles:
+                  type: array
+                  items:
+                    type: string
+                notes:
+                  type: string
+      responses:
+        '200':
+          description: Person created
+
+  /api/hr/people/{id}:
+    get:
+      tags: [HR]
+      summary: Get person by ID
+      operationId: getPersonById
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Person data
+
+    put:
+      tags: [HR]
+      summary: Update person
+      operationId: updatePerson
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Person updated
+
+    delete:
+      tags: [HR]
+      summary: Delete person
+      operationId: deletePerson
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Person deleted
+
+  /api/hr/people/{id}/approve:
+    post:
+      tags: [HR]
+      summary: Approve pending person
+      operationId: approvePerson
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Person approved
+
+  /api/hr/positions:
+    get:
+      tags: [HR]
+      summary: List all positions
+      operationId: listPositions
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of positions
+
+    post:
+      tags: [HR]
+      summary: Create position
+      operationId: createPosition
+      security: [bearerAuth: [] ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                roles:
+                  type: array
+                  items:
+                    type: string
+                color:
+                  type: string
+      responses:
+        '200':
+          description: Position created
+
+  /api/hr/roles:
+    get:
+      tags: [HR]
+      summary: List all roles
+      operationId: listRoles
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of roles
+
+  /api/search:
+    get:
+      tags: [Search]
+      summary: Global search
+      operationId: globalSearch
+      security: [bearerAuth: [] ]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Search query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search results
+        '400':
+          description: Query required
+
+  /api/changelog:
+    get:
+      tags: [Changelog]
+      summary: List changelog entries
+      operationId: listChangelog
+      security: [bearerAuth: [] ]
+      responses:
+        '200':
+          description: List of changelog entries
+
+    post:
+      tags: [Changelog]
+      summary: Create changelog entry
+      operationId: createChangelogEntry
+      security: [bearerAuth: [] ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, objectType, objectId]
+              properties:
+                type:
+                  type: string
+                objectType:
+                  type: string
+                  enum: [Server, Bot, User, Case]
+                objectId:
+                  type: string
+      responses:
+        '200':
+          description: Entry created
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+
+    SuspendBody:
+      type: object
+      properties:
+        duration:
+          type: string
+          description: Duration format (e.g., 1d, 2h, 3M)
+        reason:
+          type: string
+
+    VerifyBody:
+      type: object
+      properties:
+        verified:
+          type: boolean
