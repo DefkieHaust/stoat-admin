@@ -74,11 +74,42 @@ const filterUsers = (users: any[], filter: Record<string, any>): any[] => {
   });
 };
 
+const filterServers = (servers: any[], filter: Record<string, any>): any[] => {
+  if (!filter || Object.keys(filter).length === 0) {
+    return servers;
+  }
+  
+  return servers.filter(server => {
+    if (filter.id && filter.id.trim()) {
+      const searchId = filter.id.trim().toLowerCase();
+      if (!server._id?.toLowerCase().includes(searchId)) {
+        return false;
+      }
+    }
+    
+    if (filter.name && filter.name.trim()) {
+      const searchName = filter.name.trim().toLowerCase();
+      if (!server.name?.toLowerCase().includes(searchName)) {
+        return false;
+      }
+    }
+    
+    if (filter.owner && filter.owner.trim()) {
+      const searchOwner = filter.owner.trim().toLowerCase();
+      if (!server.owner?.toLowerCase().includes(searchOwner)) {
+        return false;
+      }
+    }
+    
+    return true;
+  });
+};
+
 export const dataProvider: DataProvider = {
   getList: async (resource, { filter, pagination }) => {
     let url = `${API_URL}/api/${resource}`;
     
-    if (resource === 'users') {
+    if (resource === 'users' || resource === 'servers') {
       const query = new URLSearchParams();
       query.set('limit', '100');
       url = `${url}?${query.toString()}`;
@@ -102,6 +133,10 @@ export const dataProvider: DataProvider = {
     
     if (resource === 'users' && filter && Object.keys(filter).length > 0) {
       items = filterUsers(items, filter);
+    }
+    
+    if (resource === 'servers' && filter && Object.keys(filter).length > 0) {
+      items = filterServers(items, filter);
     }
 
     return {

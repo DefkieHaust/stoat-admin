@@ -9,7 +9,7 @@ import { LoginPage } from './components/LoginPage';
 import { Menu } from './components/Menu';
 import { CustomLayout } from './components/CustomLayout';
 import { usersList, usersShow, usersEdit } from './resources/users';
-import { serversList, serversShow, serversEdit } from './resources/servers';
+import { serversList, serversShow } from './resources/servers';
 import { strikesList, strikesEdit, strikesCreate } from './resources/strikes';
 import { reportsList, reportsEdit, reportsShow } from './resources/reports';
 import { casesList, casesShow, casesEdit, casesCreate } from './resources/cases';
@@ -30,7 +30,7 @@ export const App = () => (
       layout={CustomLayout}
     >
       <Resource name="users" list={usersList} show={usersShow} edit={usersEdit} />
-      <Resource name="servers" list={serversList} show={serversShow} edit={serversEdit} />
+      <Resource name="servers" list={serversList} show={serversShow} />
       <Resource name="strikes" list={strikesList} edit={strikesEdit} create={strikesCreate} />
       <Resource name="reports" list={reportsList} edit={reportsEdit} show={reportsShow} />
       <Resource name="cases" list={casesList} show={casesShow} edit={casesEdit} create={casesCreate} />
