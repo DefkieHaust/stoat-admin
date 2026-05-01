@@ -186,11 +186,55 @@ const filterCases = (cases: any[], filter: Record<string, any>): any[] => {
   });
 };
 
+const filterReports = (reports: any[], filter: Record<string, any>): any[] => {
+  if (!filter || Object.keys(filter).length === 0) {
+    return reports;
+  }
+  
+  return reports.filter(r => {
+    if (filter.id && filter.id.trim()) {
+      const searchId = filter.id.trim().toLowerCase();
+      if (!r._id?.toLowerCase().includes(searchId)) {
+        return false;
+      }
+    }
+    
+    if (filter.author_id && filter.author_id.trim()) {
+      const searchAuthorId = filter.author_id.trim().toLowerCase();
+      if (!r.author_id?.toLowerCase().includes(searchAuthorId)) {
+        return false;
+      }
+    }
+    
+    if (filter.content_id && filter.content_id.trim()) {
+      const searchContentId = filter.content_id.trim().toLowerCase();
+      if (!r.content?.id?.toLowerCase().includes(searchContentId)) {
+        return false;
+      }
+    }
+    
+    if (filter.report_reason && filter.report_reason.trim()) {
+      const searchReason = filter.report_reason.trim().toLowerCase();
+      if (!r.content?.report_reason?.toLowerCase().includes(searchReason)) {
+        return false;
+      }
+    }
+    
+    if (filter.type) {
+      if (r.content?.type !== filter.type) {
+        return false;
+      }
+    }
+    
+    return true;
+  });
+};
+
 export const dataProvider: DataProvider = {
   getList: async (resource, { filter, pagination }) => {
     let url = `${API_URL}/api/${resource}`;
     
-    if (resource === 'users' || resource === 'servers' || resource === 'strikes' || resource === 'cases') {
+    if (resource === 'users' || resource === 'servers' || resource === 'strikes' || resource === 'cases' || resource === 'reports') {
       const query = new URLSearchParams();
       query.set('limit', '100');
       url = `${url}?${query.toString()}`;
@@ -226,6 +270,10 @@ export const dataProvider: DataProvider = {
     
     if (resource === 'cases' && filter && Object.keys(filter).length > 0) {
       items = filterCases(items, filter);
+    }
+    
+    if (resource === 'reports' && filter && Object.keys(filter).length > 0) {
+      items = filterReports(items, filter);
     }
 
     return {

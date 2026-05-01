@@ -11,7 +11,7 @@ import { CustomLayout } from './components/CustomLayout';
 import { usersList, usersShow, usersEdit } from './resources/users';
 import { serversList, serversShow } from './resources/servers';
 import { strikesList, strikesEdit, strikesCreate } from './resources/strikes';
-import { reportsList, reportsEdit, reportsShow } from './resources/reports';
+import { reportsList, reportsShow, reportsEdit } from './resources/reports';
 import { casesList, casesShow, casesEdit, casesCreate } from './resources/cases';
 import { peopleList, peopleShow, peopleEdit, peopleCreate } from './resources/hr/people';
 import { positionsList, positionsCreate } from './resources/hr/positions';
@@ -32,7 +32,7 @@ export const App = () => (
       <Resource name="users" list={usersList} show={usersShow} edit={usersEdit} />
       <Resource name="servers" list={serversList} show={serversShow} />
       <Resource name="strikes" list={strikesList} edit={strikesEdit} create={strikesCreate} />
-      <Resource name="reports" list={reportsList} edit={reportsEdit} show={reportsShow} />
+      <Resource name="reports" list={reportsList} show={reportsShow} edit={reportsEdit} />
       <Resource name="cases" list={casesList} show={casesShow} edit={casesEdit} create={casesCreate} />
       <Resource name="hr/people" list={peopleList} show={peopleShow} edit={peopleEdit} create={peopleCreate} />
       <Resource name="hr/positions" list={positionsList} create={positionsCreate} />
