@@ -142,11 +142,55 @@ const filterStrikes = (strikes: any[], filter: Record<string, any>): any[] => {
   });
 };
 
+const filterCases = (cases: any[], filter: Record<string, any>): any[] => {
+  if (!filter || Object.keys(filter).length === 0) {
+    return cases;
+  }
+  
+  return cases.filter(c => {
+    if (filter.id && filter.id.trim()) {
+      const searchId = filter.id.trim().toLowerCase();
+      if (!c._id?.toLowerCase().includes(searchId)) {
+        return false;
+      }
+    }
+    
+    if (filter.title && filter.title.trim()) {
+      const searchTitle = filter.title.trim().toLowerCase();
+      if (!c.title?.toLowerCase().includes(searchTitle)) {
+        return false;
+      }
+    }
+    
+    if (filter.author && filter.author.trim()) {
+      const searchAuthor = filter.author.trim().toLowerCase();
+      if (!c.author?.toLowerCase().includes(searchAuthor)) {
+        return false;
+      }
+    }
+    
+    if (filter.status) {
+      if (c.status !== filter.status) {
+        return false;
+      }
+    }
+    
+    if (filter.category) {
+      const categories = c.category || [];
+      if (!categories.includes(filter.category)) {
+        return false;
+      }
+    }
+    
+    return true;
+  });
+};
+
 export const dataProvider: DataProvider = {
   getList: async (resource, { filter, pagination }) => {
     let url = `${API_URL}/api/${resource}`;
     
-    if (resource === 'users' || resource === 'servers' || resource === 'strikes') {
+    if (resource === 'users' || resource === 'servers' || resource === 'strikes' || resource === 'cases') {
       const query = new URLSearchParams();
       query.set('limit', '100');
       url = `${url}?${query.toString()}`;
@@ -178,6 +222,10 @@ export const dataProvider: DataProvider = {
     
     if (resource === 'strikes' && filter && Object.keys(filter).length > 0) {
       items = filterStrikes(items, filter);
+    }
+    
+    if (resource === 'cases' && filter && Object.keys(filter).length > 0) {
+      items = filterCases(items, filter);
     }
 
     return {
