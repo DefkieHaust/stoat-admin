@@ -31,6 +31,10 @@ if (config.publicUrl) {
 app.use(cors());
 app.use(express.json());
 
+app.get('/api/config', (_req, res) => {
+  res.json({ publicUrl: config.publicUrl });
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/servers', serversRoutes);
@@ -40,6 +44,13 @@ app.use('/api/cases', casesRoutes);
 app.use('/api/hr', hrRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/changelog', changelogRoutes);
+
+const frontendPath = path.join(__dirname, './frontend');
+app.use(express.static(frontendPath));
+
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(frontendPath, 'index.html'));
+});
 
 app.use('/api-docs', swaggerUi.serve as unknown as express.RequestHandler, swaggerUi.setup(openApiSpec) as express.RequestHandler);
 

@@ -4,7 +4,9 @@
   "description": "Stoat Admin Panel API",
   "main": "dist/index.js",
   "scripts": {
+    "build:frontend": "cd frontend && npm run build",
     "build": "tsc",
+    "build:all": "npm run build:frontend && npm run build",
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts"
   },
