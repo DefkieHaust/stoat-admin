@@ -1,10 +1,11 @@
-import { List, Datagrid, TextField, NumberField, Edit, SimpleForm, TextInput, SelectInput, Create, useNotify } from 'react-admin';
+import { List, Datagrid, TextField, Edit, SimpleForm, TextInput, SelectInput, Create, useNotify } from 'react-admin';
 import { getToken } from '../authProvider';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 export const strikesList = () => (
   <List filters={[
+    <TextInput key="id" source="id" label="Search by ID" alwaysOn />,
     <TextInput key="user_id" source="user_id" label="Search by User ID" alwaysOn />,
     <TextInput key="case_id" source="case_id" label="Search by Case ID" alwaysOn />,
     <SelectInput key="type" source="type" label="Type" choices={[
@@ -19,7 +20,6 @@ export const strikesList = () => (
       <TextField source="case_id" label="Case ID" />
       <TextField source="type" />
       <TextField source="reason" />
-      <NumberField source="severity" />
     </Datagrid>
   </List>
 );
@@ -36,7 +36,6 @@ export const strikesEdit = () => (
         { id: 'ban', name: 'Ban' },
       ]} />
       <TextInput source="reason" multiline />
-      <TextInput source="severity" />
     </SimpleForm>
   </Edit>
 );

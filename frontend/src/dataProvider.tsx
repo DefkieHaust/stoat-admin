@@ -105,11 +105,48 @@ const filterServers = (servers: any[], filter: Record<string, any>): any[] => {
   });
 };
 
+const filterStrikes = (strikes: any[], filter: Record<string, any>): any[] => {
+  if (!filter || Object.keys(filter).length === 0) {
+    return strikes;
+  }
+  
+  return strikes.filter(strike => {
+    if (filter.id && filter.id.trim()) {
+      const searchId = filter.id.trim().toLowerCase();
+      if (!strike._id?.toLowerCase().includes(searchId)) {
+        return false;
+      }
+    }
+    
+    if (filter.user_id && filter.user_id.trim()) {
+      const searchUserId = filter.user_id.trim().toLowerCase();
+      if (!strike.user_id?.toLowerCase().includes(searchUserId)) {
+        return false;
+      }
+    }
+    
+    if (filter.case_id && filter.case_id.trim()) {
+      const searchCaseId = filter.case_id.trim().toLowerCase();
+      if (!strike.case_id?.toLowerCase().includes(searchCaseId)) {
+        return false;
+      }
+    }
+    
+    if (filter.type) {
+      if (strike.type !== filter.type) {
+        return false;
+      }
+    }
+    
+    return true;
+  });
+};
+
 export const dataProvider: DataProvider = {
   getList: async (resource, { filter, pagination }) => {
     let url = `${API_URL}/api/${resource}`;
     
-    if (resource === 'users' || resource === 'servers') {
+    if (resource === 'users' || resource === 'servers' || resource === 'strikes') {
       const query = new URLSearchParams();
       query.set('limit', '100');
       url = `${url}?${query.toString()}`;
@@ -137,6 +174,10 @@ export const dataProvider: DataProvider = {
     
     if (resource === 'servers' && filter && Object.keys(filter).length > 0) {
       items = filterServers(items, filter);
+    }
+    
+    if (resource === 'strikes' && filter && Object.keys(filter).length > 0) {
+      items = filterStrikes(items, filter);
     }
 
     return {
