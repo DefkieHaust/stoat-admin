@@ -1,4 +1,4 @@
-import { List, Datagrid, TextField, EmailField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, EditButton, Button, useRecordContext } from 'react-admin';
+import { List, Datagrid, TextField, EmailField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, EditButton, Button, useRecordContext, SelectInput } from 'react-admin';
 import { Box, Stack, Chip, FormControlLabel, Switch } from '@mui/material';
 import { getToken } from '../authProvider';
 import { useNotify, useRefresh } from 'react-admin';
@@ -58,7 +58,17 @@ const SuspendedInput = () => {
 
 export const usersList = () => (
   <List filters={[
+    <TextInput key="id" source="id" label="Search by ID" alwaysOn />,
     <TextInput key="email" source="email" label="Search by Email" alwaysOn />,
+    <SelectInput key="verification_status" source="verification_status" label="Verification" choices={[
+      { id: 'Verified', name: 'Verified' },
+      { id: 'Pending', name: 'Pending' },
+      { id: 'Moving', name: 'Moving' },
+    ]} />,
+    <SelectInput key="status" source="status" label="Status" choices={[
+      { id: 'Active', name: 'Active' },
+      { id: 'Suspended', name: 'Suspended' },
+    ]} />,
   ]}>
     <Datagrid rowClick="show">
       <TextField source="id" label="ID" />

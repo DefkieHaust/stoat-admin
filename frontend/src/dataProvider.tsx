@@ -37,25 +37,76 @@ const normalizeId = (record: unknown): any => {
   return record;
 };
 
+const filterUsers = (users: any[], filter: Record<string, any>): any[] => {
+  if (!filter || Object.keys(filter).length === 0) {
+    return users;
+  }
+  
+  return users.filter(user => {
+    if (filter.id && filter.id.trim()) {
+      const searchId = filter.id.trim().toLowerCase();
+      if (!user._id?.toLowerCase().includes(searchId)) {
+        return false;
+      }
+    }
+    
+    if (filter.email && filter.email.trim()) {
+      const searchEmail = filter.email.trim().toLowerCase();
+      if (!user.email?.toLowerCase().includes(searchEmail)) {
+        return false;
+      }
+    }
+    
+    if (filter.verification_status) {
+      if (user.verification?.status !== filter.verification_status) {
+        return false;
+      }
+    }
+    
+    if (filter.status) {
+      const isSuspended = filter.status === 'Suspended';
+      if (user.disabled !== isSuspended) {
+        return false;
+      }
+    }
+    
+    return true;
+  });
+};
+
 export const dataProvider: DataProvider = {
   getList: async (resource, { filter, pagination }) => {
-    const query = new URLSearchParams();
-    query.set('limit', String(pagination.perPage));
-    query.set('skip', String((pagination.page - 1) * pagination.perPage));
+    let url = `${API_URL}/api/${resource}`;
+    
+    if (resource === 'users') {
+      const query = new URLSearchParams();
+      query.set('limit', '100');
+      url = `${url}?${query.toString()}`;
+    } else {
+      const query = new URLSearchParams();
+      query.set('limit', String(pagination.perPage));
+      query.set('skip', String((pagination.page - 1) * pagination.perPage));
 
-    const filterParams = convertFiltersToQuery(filter);
-    if (filterParams) {
-      query.set('filter', filterParams);
+      const filterParams = convertFiltersToQuery(filter);
+      if (filterParams) {
+        query.set('filter', filterParams);
+      }
+
+      url = `${url}?${query.toString()}`;
+    }
+    
+    const response = await fetch(url, { headers: getHeaders() });
+    let data = await handleResponse(response);
+
+    let items = Array.isArray(data) ? data : data.data || [];
+    
+    if (resource === 'users' && filter && Object.keys(filter).length > 0) {
+      items = filterUsers(items, filter);
     }
 
-    const url = `${API_URL}/api/${resource}?${query.toString()}`;
-    const response = await fetch(url, { headers: getHeaders() });
-    const data = await handleResponse(response);
-
-    const items = Array.isArray(data) ? data : data.data || [];
     return {
       data: normalizeId(items) as any,
-      total: data.total || data.length || 0,
+      total: items.length,
     };
   },
 
