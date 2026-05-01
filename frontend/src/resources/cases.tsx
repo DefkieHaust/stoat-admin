@@ -9,11 +9,12 @@ export const casesList = () => (
       { id: 'Open', name: 'Open' },
       { id: 'Closed', name: 'Closed' },
     ]} />,
-    <SelectInput key="category" source="category" label="Category" choices={[
+<SelectInput key="category" source="category" label="Category" choices={[
       { id: 'User', name: 'User' },
       { id: 'Bot', name: 'Bot' },
       { id: 'Server', name: 'Server' },
-    ]} />,
+      { id: 'Message', name: 'Message' },
+    ]} />
   ]}>
     <Datagrid rowClick="show">
       <TextField source="id" label="ID" />
@@ -53,6 +54,7 @@ export const casesEdit = () => (
         { id: 'User', name: 'User' },
         { id: 'Bot', name: 'Bot' },
         { id: 'Server', name: 'Server' },
+        { id: 'Message', name: 'Message' },
       ]} />
       <TextInput source="notes" multiline />
     </SimpleForm>
@@ -72,6 +74,7 @@ export const casesCreate = () => (
         { id: 'User', name: 'User' },
         { id: 'Bot', name: 'Bot' },
         { id: 'Server', name: 'Server' },
+        { id: 'Message', name: 'Message' },
       ]} />
       <TextInput source="notes" multiline />
     </SimpleForm>
