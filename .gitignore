@@ -1,5 +1,6 @@
 stoatchat/
 service-admin-panel/
+session-ses_*
 
 # Dependencies
 node_modules/
