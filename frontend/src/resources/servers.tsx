@@ -1,4 +1,4 @@
-import { List, Datagrid, TextField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, EditButton, DeleteButton, useRecordContext, useNotify, useRefresh, Button } from 'react-admin';
+import { List, Datagrid, TextField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, EditButton, useRecordContext, useNotify, useRefresh, Button } from 'react-admin';
 import { Box } from '@mui/material';
 import { getToken } from '../authProvider';
 

@@ -16,8 +16,10 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 interface SearchResult {
   type: string;
   id: string;
+  _id?: string;
   name?: string;
   title?: string;
+  email?: string;
 }
 
 interface NavCardProps {
@@ -53,22 +55,45 @@ export const Dashboard = () => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
   const navigate = useNavigate();
 
   const handleSearch = async () => {
     if (!query.trim()) return;
     setLoading(true);
+    setSearched(true);
     try {
       const response = await fetch(`${API_URL}/api/search?q=${encodeURIComponent(query)}`, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (response.ok) {
         const data = await response.json();
-        setResults(Array.isArray(data) ? data : data.results || []);
+        
+        // Parse the search response structure
+        const allResults: SearchResult[] = [];
+        
+        if (data.users) {
+          data.users.forEach((u: any) => allResults.push({ ...u, type: 'User', id: u._id }));
+        }
+        if (data.servers) {
+          data.servers.forEach((s: any) => allResults.push({ ...s, type: 'Server', id: s._id }));
+        }
+        if (data.reports) {
+          data.reports.forEach((r: any) => allResults.push({ ...r, type: 'Report', id: r._id }));
+        }
+        if (data.cases) {
+          data.cases.forEach((c: any) => allResults.push({ ...c, type: 'Case', id: c._id }));
+        }
+        if (data.strikes) {
+          data.strikes.forEach((s: any) => allResults.push({ ...s, type: 'Strike', id: s._id }));
+        }
+        
+        setResults(allResults);
       } else {
         setResults([]);
       }
-    } catch {
+    } catch (err) {
+      console.error('Search error:', err);
       setResults([]);
     }
     setLoading(false);
@@ -96,6 +121,10 @@ export const Dashboard = () => {
     }
   };
 
+  const getDisplayName = (result: SearchResult) => {
+    return result.name || result.title || result.email || result.id;
+  };
+
   return (
     <Box sx={{ p: 3 }}>
       <Typography variant="h4" sx={{ mb: 3, fontWeight: 600 }}>Dashboard</Typography>
@@ -106,7 +135,7 @@ export const Dashboard = () => {
           <TextField
             fullWidth
             size="small"
-            placeholder="Search users, servers, cases, reports, strikes, people..."
+            placeholder="Search users, servers, cases, reports, strikes..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyPress={handleKeyPress}
@@ -115,6 +144,10 @@ export const Dashboard = () => {
             Search
           </Button>
         </Box>
+
+        {searched && results.length === 0 && !loading && (
+          <Typography variant="body2" color="text.secondary">No results found</Typography>
+        )}
 
         {results.length > 0 && (
           <List dense sx={{ bgcolor: 'grey.50', borderRadius: 1 }}>
@@ -130,7 +163,7 @@ export const Dashboard = () => {
                 }}
               >
                 <ListItemText
-                  primary={result.name || result.title || result.id}
+                  primary={getDisplayName(result)}
                   secondary={`${result.type} • ${result.id}`}
                 />
               </ListItem>

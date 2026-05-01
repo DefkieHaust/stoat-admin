@@ -1,4 +1,4 @@
-import { List, Datagrid, TextField, EmailField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, BooleanInput, Create, DeleteButton, EditButton, ArrayField, SingleFieldList, ChipField, required } from 'react-admin';
+import { List, Datagrid, TextField, EmailField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, BooleanInput, Create, EditButton, ArrayField, SingleFieldList, ChipField, required } from 'react-admin';
 
 export const peopleList = () => (
   <List filters={[

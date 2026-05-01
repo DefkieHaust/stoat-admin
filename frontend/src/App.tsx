@@ -1,5 +1,4 @@
-import { Admin, Resource, CustomRoutes } from 'react-admin';
-import { Route } from 'react-router-dom';
+import { Admin, Resource } from 'react-admin';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { theme } from './theme';
@@ -8,6 +7,7 @@ import { dataProvider } from './dataProvider';
 import { Dashboard } from './Dashboard';
 import { LoginPage } from './components/LoginPage';
 import { Menu } from './components/Menu';
+import { CustomLayout } from './components/CustomLayout';
 import { usersList, usersShow, usersEdit } from './resources/users';
 import { serversList, serversShow, serversEdit } from './resources/servers';
 import { strikesList, strikesEdit, strikesCreate } from './resources/strikes';
@@ -27,6 +27,7 @@ export const App = () => (
       dashboard={Dashboard}
       loginPage={LoginPage}
       menu={Menu}
+      layout={CustomLayout}
     >
       <Resource name="users" list={usersList} show={usersShow} edit={usersEdit} />
       <Resource name="servers" list={serversList} show={serversShow} edit={serversEdit} />

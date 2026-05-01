@@ -1,4 +1,4 @@
-import { List, Datagrid, TextField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, Create, DeleteButton, EditButton } from 'react-admin';
+import { List, Datagrid, TextField, Show, SimpleShowLayout, Edit, SimpleForm, TextInput, Create, EditButton } from 'react-admin';
 
 export const casesList = () => (
   <List filters={[

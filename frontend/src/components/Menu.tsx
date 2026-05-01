@@ -1,5 +1,4 @@
-import { MenuItemLink, useSidebarState } from 'react-admin';
-import { ListItemIcon, ListItemText } from '@mui/material';
+import { MenuItemLink, useSidebarState, DashboardMenuItem } from 'react-admin';
 import PeopleIcon from '@mui/icons-material/People';
 import DnsIcon from '@mui/icons-material/Dns';
 import GavelIcon from '@mui/icons-material/Gavel';
@@ -15,6 +14,7 @@ export const Menu = () => {
 
   return (
     <div>
+      <DashboardMenuItem />
       <MenuItemLink to="/users" primaryText="Users" leftIcon={<PeopleIcon />} sidebarIsOpen={open} />
       <MenuItemLink to="/servers" primaryText="Servers" leftIcon={<DnsIcon />} sidebarIsOpen={open} />
       <MenuItemLink to="/strikes" primaryText="Strikes" leftIcon={<GavelIcon />} sidebarIsOpen={open} />
