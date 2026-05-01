@@ -35,8 +35,6 @@ export const casesShow = () => (
       <TextField source="status" />
       <TextField source="category" label="Category" />
       <TextField source="notes" label="Notes" />
-      <TextField source="created_at" label="Created" />
-      <TextField source="updated_at" label="Updated" />
     </SimpleShowLayout>
   </Show>
 );
