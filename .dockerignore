@@ -1,0 +1,7 @@
+node_modules/
+frontend/node_modules/
+.git
+.gitignore
+.env.example
+*.md
+session-ses_*.md
